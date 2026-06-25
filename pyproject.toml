@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sinusoidalnn"
+version = "1.0.0"
+description = "TensorFlow-based Sinusoidal Neural Network for signal decomposition, spectral analysis, and signal reconstruction"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.8"
+
+authors = [
+    { name = "Jovan" }
+]
+
+dependencies = [
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "tensorflow"
+]
+
+keywords = [
+    "signal-processing",
+    "neural-network",
+    "tensorflow",
+    "fourier-analysis",
+    "spectrum-analysis",
+    "spectral-analysis"
+]
+
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+
+[project.urls]
+Repository = "https://github.com/jovan-AIcoder/SinusoidalNN"
+Issues = "https://github.com/jovan-AIcoder/SinusoidalNN/issues"
