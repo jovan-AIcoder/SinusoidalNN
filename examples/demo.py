@@ -1,4 +1,5 @@
 from sinusoidalnn import SNN
+from sinusoidalnn import zeroing_baseline
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -12,6 +13,7 @@ df = pd.read_csv("examples/signal_original.csv")
 
 t = df["Time"]
 y = df["Signal"]
+y = zeroing_baseline(y) # Zeroing Baseline
 
 # ==========================================
 # Build Model

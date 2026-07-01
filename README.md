@@ -53,6 +53,7 @@ Inside the repository:
 examples/
 
 ├── demo.py
+├── signal_value.py
 ├── signal_original.csv
 ```
 
@@ -85,7 +86,7 @@ signal_reconstructed.csv
 signal_comparison.png
 ```
 
-This is the fastest way to understand how SinusoidalNN works.
+This is the fastest way to understand how SinusoidalNN works. To demonstrate loading model and print the signal value at arbitrary time, run `signal_value.py` instead.
 
 ---
 
@@ -116,9 +117,9 @@ y = df["Signal"]
 
 ```python
 snn = SNN(
-    max_modes=1000,
+    max_modes=10000,
     optimizer="adam",
-    learning_rate=1e-4,
+    learning_rate=1e-5,
     verbose=1
 )
 ```
@@ -163,7 +164,7 @@ signal = snn.reconstruct_signal(
 )
 ```
 
-Output:
+Example Output:
 
 ```text
        Time    Signal
@@ -189,6 +190,14 @@ snn.save_model(
 ```python
 snn.load_SNN_model(
     "my_model.h5"
+)
+```
+
+## Return Signal Value at Arbitrary Time
+
+```python
+snn.signal_value(
+    [[2.5]]
 )
 ```
 
@@ -305,6 +314,16 @@ load_SNN_model(path)
 ```
 
 Load a previously saved model.
+
+## signal_value
+
+```python
+snn.signal_value(
+    [[2.5]]
+)
+```
+
+Returns signal value at arbitrary time.
 
 ---
 

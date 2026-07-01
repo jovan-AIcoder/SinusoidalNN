@@ -69,7 +69,8 @@ class SNN:
             raise ValueError(
                 'y must be a 1D or 2D array.'
             )
-        self.model.fit(t_ms.reshape(-1,1), y, epochs=epochs, verbose=self.verbose)
+        history = self.model.fit(t_ms.reshape(-1,1), y, epochs=epochs, verbose=self.verbose)
+        return history
 
     def save_model(self, save_path=None):
         if save_path is None:
@@ -157,6 +158,21 @@ class SNN:
         y_pred = self.model.predict(t_ms.reshape(-1,1), verbose=self.verbose)
         df_signal = pd.DataFrame({'Time':t, 'Signal':y_pred.flatten()})
         return df_signal
+    
+    def signal_value(self, time=[[1.0]]):
+        # Error Handling
+        try:
+            self.model.layers[0].get_weights()
+        except Exception:
+            raise ValueError(
+                "Model must be trained before signal reconstruction."
+            )
+        
+        # Return Signal Value
+        t_ms = np.asarray(time, dtype=np.float32)*1e6 # Convert to microseconds
+        y_pred = self.model.predict(t_ms.reshape(-1,1), verbose=self.verbose)
+        return y_pred
+
     
 # Signal Preprocessing Before fit_signal() Method
 def zeroing_baseline(y):

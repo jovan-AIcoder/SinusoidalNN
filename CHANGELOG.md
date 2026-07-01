@@ -10,3 +10,9 @@ Features:
 - Signal reconstruction
 - Model save/load
 - Baseline correction
+
+## 2.0.0
+
+Adding features:
+- signal_value() method to predict signal value at arbitrary time
+- fit_signal() can return training history
