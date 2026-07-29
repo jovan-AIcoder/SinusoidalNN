@@ -37,7 +37,7 @@ print("Training model...")
 snn.fit_signal(
     t,
     y,
-    epochs=256
+    epochs=200
 )
 
 # ==========================================
@@ -49,14 +49,16 @@ print("Saving model...")
 snn.save_model("examples/model_demo.h5")
 
 # ==========================================
-# Extract Spectrum
+# Extract and Plot Spectrum
 # ==========================================
 
-print("Extracting spectrum...")
+print("Extracting and Plotting spectrum...")
 
 spectrum = snn.return_spectrum(
     positive_freqs_only=True,
-    abs_amplitudes=True
+    abs_amplitudes=True,
+    plot_spectrum=True,
+    save_spectrum="examples/spectrum.png"
 )
 
 spectrum.to_csv(
@@ -64,31 +66,6 @@ spectrum.to_csv(
     index=False
 )
 
-# ==========================================
-# Plot Spectrum
-# ==========================================
-
-print("Plotting spectrum...")
-
-plt.figure(figsize=(10, 5))
-
-plt.stem(
-    spectrum["Frequencies"],
-    spectrum["Amplitudes"]
-)
-
-plt.xlabel("Frequency (Hz)")
-plt.ylabel("Amplitude")
-plt.title("SinusoidalNN Example Spectrum")
-
-plt.tight_layout()
-
-plt.savefig(
-    "examples/spectrum.png",
-    dpi=300
-)
-
-plt.close()
 
 # ==========================================
 # Reconstruct Signal

@@ -3,6 +3,7 @@ from tensorflow import math
 import numpy as np
 import pandas as pd
 import os
+import matplotlib.pyplot as plt
 
 # Generate Standalone SNN Architecture
 class SNN:
@@ -83,12 +84,14 @@ class SNN:
         if self.verbose > 0:
             print(f'Model is saved successfully to path: {path}')
 
-    def return_spectrum(self, positive_freqs_only=True, abs_amplitudes=True):
+    def return_spectrum(self, positive_freqs_only=True, abs_amplitudes=True, plot_spectrum=False, save_spectrum=None):
         # Error Handling
         if not isinstance(positive_freqs_only, bool):
             raise ValueError('positive_freqs_only must be a boolean.')
         if not isinstance(abs_amplitudes, bool):
             raise ValueError('abs_amplitudes must be a boolean.')
+        if not isinstance(plot_spectrum, bool):
+            raise ValueError('plot_spectrum must be a boolean.')
         
         # Extracting Spectrum
         if self.use_phase_shift:
@@ -123,6 +126,19 @@ class SNN:
                 print('Taking the absolute value of all amplitudes...')
             df_freq['Amplitudes'] = (df_freq['Amplitudes'].abs())
 
+        # Plot spectrum if needed
+        if plot_spectrum:
+            plt.scatter(df_freq['Frequencies'].values, df_freq['Amplitudes'].values)
+            plt.title('Frequency Spectrum Plot')
+            plt.xlabel('Frequencies (Hz)')
+            plt.ylabel('Amplitudes')
+            if save_spectrum is not None:
+                if not isinstance(save_spectrum, str):
+                    raise ValueError('save_spectrum must be a string.')
+                plt.savefig(save_spectrum)
+            plt.show()
+
+        df_freq = df_freq.sort_values(by='Frequencies')
         return df_freq
     
     def load_SNN_model(self, model_path):
