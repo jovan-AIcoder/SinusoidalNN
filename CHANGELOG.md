@@ -24,4 +24,4 @@ Adding features:
 
 ## 4.0.0
 
-Fix bug in model training and spectrum plotting.
+Fix bug in model training and spectrum plotting. API name `plot_spectrum` is changed to `show_spectrum`.
