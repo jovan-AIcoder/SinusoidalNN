@@ -29,3 +29,7 @@ Fix bug in model training and spectrum plotting. API name `plot_spectrum` is cha
 ## 4.0.1
 
 Adding a feature to show dominant frequency in spectrum plot.
+
+## 4.0.2
+
+Bug fixes in showing dominant frequency.

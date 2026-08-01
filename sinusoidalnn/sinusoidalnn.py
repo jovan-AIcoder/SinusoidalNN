@@ -135,13 +135,14 @@ class SNN:
         # Plot spectrum if needed
         if show_spectrum or save_spectrum is not None:
             dominant = df_freq.loc[df_freq["Amplitudes"].idxmax()]
+            dominant_freq = dominant["Frequencies"]
             plt.figure(figsize=(10, 5))
             plt.scatter(
                 df_freq['Frequencies'].values,
                 df_freq['Amplitudes'].values,
                 s=5
             )
-            plt.title(f'Frequency Spectrum Plot (Dominant Frequency: {dominant['Frequencies']} Hz)')
+            plt.title(f'Frequency Spectrum Plot (Dominant Frequency: {dominant_freq:.2f} Hz)')
             plt.xlabel('Frequencies (Hz)')
             plt.ylabel('Amplitudes')
             plt.grid(True)
