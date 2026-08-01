@@ -17,7 +17,11 @@ Adding features:
 - signal_value() method to predict signal value at arbitrary time
 - fit_signal() can return training history
 
-# 3.0.0
+## 3.0.0
 
 Adding features:
 - Plot preview frequency spectrum
+
+## 4.0.0
+
+Fix bug in model training and spectrum plotting.
