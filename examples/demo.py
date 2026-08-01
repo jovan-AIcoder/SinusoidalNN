@@ -57,7 +57,7 @@ print("Extracting and Plotting spectrum...")
 spectrum = snn.return_spectrum(
     positive_freqs_only=True,
     abs_amplitudes=True,
-    plot_spectrum=True,
+    show_spectrum=True,
     save_spectrum="examples/spectrum.png"
 )
 

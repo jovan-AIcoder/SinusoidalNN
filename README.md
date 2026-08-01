@@ -142,7 +142,7 @@ snn.fit_signal(
 
 ```python
 spectrum = snn.return_spectrum(
-    plot_spectrum = True, 
+    show_spectrum = True, 
     save_spectrum = "examples/spectrum.png")
 ```
 
@@ -279,12 +279,12 @@ Train the model on a signal.
 return_spectrum(
     positive_freqs_only=True,
     abs_amplitudes=True,
-    plot_spectrum = False,
+    show_spectrum = False,
     save_spectrum = None
 )
 ```
 
-Extract learned frequencies, amplitudes, and phase shifts. The spectrum plot preview can be plotted if needed (by setting `plot_spectrum = True` and `save_spectrum` to desired folder path).
+Extract learned frequencies, amplitudes, and phase shifts. The spectrum plot preview can be plotted if needed (by setting `show_spectrum = True` and `save_spectrum` to desired folder path).
 
 ---
 

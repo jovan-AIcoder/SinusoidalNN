@@ -1,7 +1,7 @@
 from .sinusoidalnn import SNN
 from .sinusoidalnn import zeroing_baseline
 
-__version__ = "3.0.0"
+__version__ = "4.0.0"
 
 __all__ = [
     "SNN",

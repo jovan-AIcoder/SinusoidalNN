@@ -55,6 +55,7 @@ class SNN:
         self.learning_rate = learning_rate
         self.verbose = verbose
         self.supported_opt = supported_opt
+        self.is_trained = False
 
     def fit_signal(self, t, y, epochs=256):
         # Error Handling
@@ -71,9 +72,12 @@ class SNN:
                 'y must be a 1D or 2D array.'
             )
         history = self.model.fit(t_ms.reshape(-1,1), y, epochs=epochs, verbose=self.verbose)
+        self.is_trained = True
         return history
 
     def save_model(self, save_path=None):
+        if not self.is_trained:
+            raise ValueError('Model has not been trained yet. Call fit_signal() or load_SNN_model() first.')
         if save_path is None:
             path = 'SNNmodel.h5'
         else:
@@ -84,14 +88,16 @@ class SNN:
         if self.verbose > 0:
             print(f'Model is saved successfully to path: {path}')
 
-    def return_spectrum(self, positive_freqs_only=True, abs_amplitudes=True, plot_spectrum=False, save_spectrum=None):
+    def return_spectrum(self, positive_freqs_only=True, abs_amplitudes=True, show_spectrum=False, save_spectrum=None):
         # Error Handling
         if not isinstance(positive_freqs_only, bool):
             raise ValueError('positive_freqs_only must be a boolean.')
         if not isinstance(abs_amplitudes, bool):
             raise ValueError('abs_amplitudes must be a boolean.')
-        if not isinstance(plot_spectrum, bool):
+        if not isinstance(show_spectrum, bool):
             raise ValueError('plot_spectrum must be a boolean.')
+        if not self.is_trained:
+            raise ValueError('Model has not been trained yet. Call fit_signal() or load_SNN_model() first.')
         
         # Extracting Spectrum
         if self.use_phase_shift:
@@ -127,16 +133,29 @@ class SNN:
             df_freq['Amplitudes'] = (df_freq['Amplitudes'].abs())
 
         # Plot spectrum if needed
-        if plot_spectrum:
-            plt.scatter(df_freq['Frequencies'].values, df_freq['Amplitudes'].values)
+        if show_spectrum or save_spectrum is not None:
+            plt.figure(figsize=(10, 5))
+            plt.scatter(
+                df_freq['Frequencies'].values,
+                df_freq['Amplitudes'].values,
+                s=5
+            )
             plt.title('Frequency Spectrum Plot')
             plt.xlabel('Frequencies (Hz)')
             plt.ylabel('Amplitudes')
+            plt.grid(True)
+            plt.tight_layout()
             if save_spectrum is not None:
                 if not isinstance(save_spectrum, str):
                     raise ValueError('save_spectrum must be a string.')
-                plt.savefig(save_spectrum)
-            plt.show()
+                plt.savefig(
+                    save_spectrum,
+                    dpi=300,
+                    bbox_inches='tight'
+                )
+            if show_spectrum:
+                plt.show()
+            plt.close()
 
         df_freq = df_freq.sort_values(by='Frequencies')
         return df_freq
@@ -154,6 +173,7 @@ class SNN:
         # Load SNN Model
         self.model = keras.models.load_model(model_path, compile=False, custom_objects={'sin':math.sin})
         self.model.compile(optimizer=self.supported_opt[self.optimizer], loss='mse', metrics=['mae'])
+        self.is_trained = True
     
     def reconstruct_signal(self, duration=5.0, sample_rate=44100):
         # Error Handling
@@ -161,12 +181,8 @@ class SNN:
             raise ValueError('duration must be a positive integer or positive float.')
         if not isinstance(sample_rate, (float, int)) or sample_rate <= 0:
             raise ValueError('sample_rate must be a positive integer or positive float.')
-        try:
-            self.model.layers[0].get_weights()
-        except Exception:
-            raise ValueError(
-                "Model must be trained before signal reconstruction."
-            )
+        if not self.is_trained:
+            raise ValueError('Model has not been trained yet. Call fit_signal() or load_SNN_model() first.')
         
         # Reconstruct Signal
         t = np.linspace(0, duration, int((duration * sample_rate) + 1))
@@ -177,12 +193,8 @@ class SNN:
     
     def signal_value(self, time=[[1.0]]):
         # Error Handling
-        try:
-            self.model.layers[0].get_weights()
-        except Exception:
-            raise ValueError(
-                "Model must be trained before signal reconstruction."
-            )
+        if not self.is_trained:
+            raise ValueError('Model has not been trained yet. Call fit_signal() or load_SNN_model() first.')
         
         # Return Signal Value
         t_ms = np.asarray(time, dtype=np.float32)*1e6 # Convert to microseconds
