@@ -254,7 +254,7 @@ SNN(
     optimizer="adam",
     learning_rate=1e-4,
     verbose=2,
-    time_scalling=1e6
+    time_scaling=1e6
 )
 ```
 

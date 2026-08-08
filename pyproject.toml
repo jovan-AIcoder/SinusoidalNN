@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sinusoidalnn"
-version = "4.1.0"
+version = "4.1.1"
 description = "TensorFlow-based Sinusoidal Neural Network for signal decomposition, spectral analysis, and signal reconstruction"
 readme = "README.md"
 license = {file = "LICENSE"}

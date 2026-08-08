@@ -36,4 +36,8 @@ Bug fixes in showing dominant frequency.
 
 ## 4.1.0
 
-Adding new parameter `time_scalling` for various signal time-scale.
+Adding new parameter `time_scaling` for various signal time-scale.
+
+## 4.1.1
+
+Bug fixes in parameter naming
