@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 
 # Generate Standalone SNN Architecture
 class SNN:
-    def __init__(self, max_modes=10000, use_phase_shift=True, optimizer='adam', learning_rate=1e-4, verbose=2):
+    def __init__(self, max_modes=10000, use_phase_shift=True, optimizer='adam', learning_rate=1e-4, verbose=2, time_scalling=1e6):
         # Error Handling
         if not isinstance(learning_rate, (float, int)) or learning_rate <= 0:
             raise ValueError('learning_rate must be a positive float.')
@@ -23,6 +23,8 @@ class SNN:
         
         if not isinstance(max_modes, int) or max_modes <= 0:
             raise ValueError('max_modes must be a positive integer.')
+        if not isinstance(time_scalling, (float, int)) or time_scalling <= 0:
+            raise ValueError('time_scalling must be a positive float or integer.')
         if not isinstance(use_phase_shift, bool):
             raise ValueError('use_phase_shift must be a boolean.')
         if not isinstance(optimizer, str):
@@ -56,6 +58,7 @@ class SNN:
         self.verbose = verbose
         self.supported_opt = supported_opt
         self.is_trained = False
+        self.time_scalling = time_scalling
 
     def fit_signal(self, t, y, epochs=256):
         # Error Handling
@@ -63,7 +66,7 @@ class SNN:
             raise ValueError('Epochs must be a positive integer.')
 
         # Fit to signal
-        t_ms = np.asarray(t, dtype=np.float32)*1e6 # Convert to microseconds
+        t_ms = np.asarray(t, dtype=np.float32)*self.time_scalling # Signal time scalling
         y = np.asarray(y, dtype=np.float32)
         if len(t_ms) != len(y):
             raise ValueError(f'Array length of time and signal are not same. Got {len(t_ms)} and {len(y)}')
@@ -103,14 +106,14 @@ class SNN:
         if self.use_phase_shift:
             weights, biases = self.model.layers[0].get_weights()
             amplitudes = self.model.layers[1].get_weights()[0]
-            weights_flat = ((weights[0])*1e6)/(2*np.pi) # Convert to Hz
+            weights_flat = ((weights[0])*self.time_scalling)/(2*np.pi) # Convert to Hz
             df_freq = pd.DataFrame({'Frequencies': weights_flat,'Phase shift': biases,'Amplitudes': amplitudes.flatten()})
             df_freq.index = [f'Frequency_{i}' for i in range(len(biases))]
         else:
             weights = self.model.layers[0].get_weights()[0]
             amplitudes = self.model.layers[1].get_weights()[0]
 
-            weights_flat = ((weights.flatten())*1e6)/(2*np.pi) # convert to Hz
+            weights_flat = ((weights.flatten())*self.time_scalling)/(2*np.pi) # convert to Hz
 
             df_freq = pd.DataFrame({
                 'Frequencies': weights_flat,
@@ -140,7 +143,7 @@ class SNN:
             plt.scatter(
                 df_freq['Frequencies'].values,
                 df_freq['Amplitudes'].values,
-                s=5
+                s=3
             )
             plt.title(f'Frequency Spectrum Plot (Dominant Frequency: {dominant_freq:.2f} Hz)')
             plt.xlabel('Frequencies (Hz)')
@@ -188,7 +191,7 @@ class SNN:
         
         # Reconstruct Signal
         t = np.linspace(0, duration, int((duration * sample_rate) + 1))
-        t_ms = np.asarray(t, dtype=np.float32)*1e6 # Convert to microseconds
+        t_ms = np.asarray(t, dtype=np.float32)*self.time_scalling # Signal time scalling
         y_pred = self.model.predict(t_ms.reshape(-1,1), verbose=self.verbose)
         df_signal = pd.DataFrame({'Time':t, 'Signal':y_pred.flatten()})
         return df_signal
@@ -199,7 +202,7 @@ class SNN:
             raise ValueError('Model has not been trained yet. Call fit_signal() or load_SNN_model() first.')
         
         # Return Signal Value
-        t_ms = np.asarray(time, dtype=np.float32)*1e6 # Convert to microseconds
+        t_ms = np.asarray(time, dtype=np.float32)*self.time_scalling # Signal time scalling
         y_pred = self.model.predict(t_ms.reshape(-1,1), verbose=self.verbose)
         return y_pred
 

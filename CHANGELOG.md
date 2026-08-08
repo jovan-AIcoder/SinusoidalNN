@@ -33,3 +33,7 @@ Adding a feature to show dominant frequency in spectrum plot.
 ## 4.0.2
 
 Bug fixes in showing dominant frequency.
+
+## 4.1.0
+
+Adding new parameter `time_scalling` for various signal time-scale.

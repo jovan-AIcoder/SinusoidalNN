@@ -253,9 +253,12 @@ SNN(
     use_phase_shift=True,
     optimizer="adam",
     learning_rate=1e-4,
-    verbose=2
+    verbose=2,
+    time_scalling=1e6
 )
 ```
+
+Builds SNN model.
 
 ---
 
