@@ -295,6 +295,7 @@ Extract learned frequencies, amplitudes, and phase shifts. The spectrum plot pre
 
 ```python
 reconstruct_signal(
+    start_time=0.0,
     duration=5.0,
     sample_rate=44100
 )

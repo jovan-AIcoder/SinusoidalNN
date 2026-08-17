@@ -8,6 +8,15 @@ import matplotlib.pyplot as plt
 # Generate Standalone SNN Architecture
 class SNN:
     def __init__(self, max_modes=10000, use_phase_shift=True, optimizer='adam', learning_rate=1e-4, verbose=2, time_scaling=1e6):
+        """ Generate a SNN model.
+        Args:
+            max_modes (int): number of frequency modes.
+            use_phase_shift (bool): if this is set to `False`, all phase shifts are set to zero.
+            optimizer (str): the optimizer for SNN model when fitting.
+            learning_rate (float or int): the learning rate of the model when fitting. 
+            verbose (int): if the value is 0, the terminal is clean; if the value is 1, all informations will be printed on terminal; if the value is 2, the summarized information is printed on terminal.
+            time_scaling (float or int): adjust the time scale of the signal for better training.
+        """
         # Error Handling
         if not isinstance(learning_rate, (float, int)) or learning_rate <= 0:
             raise ValueError('learning_rate must be a positive float.')
@@ -61,6 +70,16 @@ class SNN:
         self.time_scaling = time_scaling
 
     def fit_signal(self, t, y, epochs=256):
+        """Train the SNN model on a signal.
+
+        Args:
+            t (array): the time array of the signal.
+            y (array): the signal values.
+            epochs (int): the total step of training.
+
+        Returns:
+            Training history (you can get the dataframe by using history.history)
+        """
         # Error Handling
         if not isinstance(epochs, int) or epochs <= 0:
             raise ValueError('Epochs must be a positive integer.')
@@ -79,6 +98,11 @@ class SNN:
         return history
 
     def save_model(self, save_path=None):
+        """Save the SNN model.
+
+        Args: 
+            save_path (str): the saving path of the model.
+        """
         if not self.is_trained:
             raise ValueError('Model has not been trained yet. Call fit_signal() or load_SNN_model() first.')
         if save_path is None:
@@ -92,6 +116,17 @@ class SNN:
             print(f'Model is saved successfully to path: {path}')
 
     def return_spectrum(self, positive_freqs_only=True, abs_amplitudes=True, show_spectrum=False, save_spectrum=None):
+        """Returns the SNN frequency spectrum.
+
+        Args:
+            positive_freqs_only (bool): if the value is `True`, all negative values of frequency will not be included.
+            abs_amplitudes (bool): if the value is `True`, all negative values of amplitude will be positive-valued.
+            show_spectrum (bool): if the value is `True`, the spectrum plot figure will be shown.
+            save_spectrum (str): if the value is not `None` and is filled by a desired path, the spectrum will be saved at that path.
+        
+        Returns:
+            A dataframe which contains frequency spectrum of a SNN model.
+        """
         # Error Handling
         if not isinstance(positive_freqs_only, bool):
             raise ValueError('positive_freqs_only must be a boolean.')
@@ -166,6 +201,11 @@ class SNN:
         return df_freq
     
     def load_SNN_model(self, model_path):
+        """Load a SNN model.
+
+        Args:
+            model_path (str): the model file path on your computer.
+        """
         # Error Handling
         if not isinstance(model_path, str):
             raise ValueError('model_path must be a string.')
@@ -180,7 +220,17 @@ class SNN:
         self.model.compile(optimizer=self.supported_opt[self.optimizer], loss='mse', metrics=['mae'])
         self.is_trained = True
     
-    def reconstruct_signal(self, duration=5.0, sample_rate=44100):
+    def reconstruct_signal(self, start_time=0.0, duration=5.0, sample_rate=44100):
+        """Reconstruct a trained signal.
+
+        Args: 
+            start_time (float or int): the starting point of signal reconstruction.
+            duration (float or int): the duration of signal reconstruction.
+            sample_rate (float or int): the sampling rate of the signal.
+
+        Returns:
+            A dataframe which contains reconstructed signal. 
+        """
         # Error Handling
         if not isinstance(duration, (float, int)) or duration <= 0:
             raise ValueError('duration must be a positive integer or positive float.')
@@ -188,15 +238,24 @@ class SNN:
             raise ValueError('sample_rate must be a positive integer or positive float.')
         if not self.is_trained:
             raise ValueError('Model has not been trained yet. Call fit_signal() or load_SNN_model() first.')
+        if not isinstance(start_time, (float, int)):
+            raise ValueError('start_time must be a float or integer.')
         
         # Reconstruct Signal
-        t = np.linspace(0, duration, int((duration * sample_rate) + 1))
+        t = np.linspace(start_time, start_time + duration, int((duration * sample_rate) + 1))
         t_ms = np.asarray(t, dtype=np.float32)*self.time_scaling # Signal time scaling
         y_pred = self.model.predict(t_ms.reshape(-1,1), verbose=self.verbose)
         df_signal = pd.DataFrame({'Time':t, 'Signal':y_pred.flatten()})
         return df_signal
     
     def signal_value(self, time=[[1.0]]):
+        """Obtain signal values corresponding on given time array.
+        Args:
+            time (array): array which contains time values.
+        
+        Returns:
+            A corresponding signal value array.
+        """
         # Error Handling
         if not self.is_trained:
             raise ValueError('Model has not been trained yet. Call fit_signal() or load_SNN_model() first.')
@@ -209,6 +268,14 @@ class SNN:
     
 # Signal Preprocessing Before fit_signal() Method
 def zeroing_baseline(y):
+    """Remove the DC component of a signal (put this before training a SNN model if your signal has DC component).
+
+    Args:
+        y (array): the signal values.
+    
+    Returns:
+        A signal value array with no DC component.
+    """
     y = np.asarray(y, dtype=np.float32)
     baseline = np.mean(y)
     y_prep = y - baseline

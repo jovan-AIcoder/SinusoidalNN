@@ -40,4 +40,9 @@ Adding new parameter `time_scaling` for various signal time-scale.
 
 ## 4.1.1
 
-Bug fixes in parameter naming
+Bug fixes in parameter naming.
+
+## 4.2.0
+
+- Add docstring.
+- Add parameter `start_time` in `reconstruct_signal` for start time customization.
