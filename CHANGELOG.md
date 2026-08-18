@@ -46,3 +46,7 @@ Bug fixes in parameter naming.
 
 - Add docstring.
 - Add parameter `start_time` in `reconstruct_signal` for start time customization.
+
+## 5.0.0
+
+Updating docstrings.

@@ -101,7 +101,7 @@ class SNN:
         """Save the SNN model.
 
         Args: 
-            save_path (str): the saving path of the model.
+            save_path (str or None): the saving path of the model. If this is filled with `None`, the model will be saved at your Python script location and will be saved as SNNmodel.h5
         """
         if not self.is_trained:
             raise ValueError('Model has not been trained yet. Call fit_signal() or load_SNN_model() first.')
@@ -122,7 +122,7 @@ class SNN:
             positive_freqs_only (bool): if the value is `True`, all negative values of frequency will not be included.
             abs_amplitudes (bool): if the value is `True`, all negative values of amplitude will be positive-valued.
             show_spectrum (bool): if the value is `True`, the spectrum plot figure will be shown.
-            save_spectrum (str): if the value is not `None` and is filled by a desired path, the spectrum will be saved at that path.
+            save_spectrum (str or None): if the value is not `None` and is filled by a desired path, the spectrum will be saved at that path.
         
         Returns:
             A dataframe which contains frequency spectrum of a SNN model.
